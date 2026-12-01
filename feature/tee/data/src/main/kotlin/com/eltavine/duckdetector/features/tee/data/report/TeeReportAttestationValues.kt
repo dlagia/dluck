@@ -23,8 +23,6 @@ import com.eltavine.duckdetector.features.tee.data.verification.keystore.Keystor
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.SupplementaryAttestationInfoAnomalyKind
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.VintfKeyMintVersionAnomalyKind
 import com.eltavine.duckdetector.features.tee.domain.TeeNetworkMode
-import com.eltavine.duckdetector.features.tee.domain.TeePatchGrade
-import com.eltavine.duckdetector.features.tee.domain.TeePatchState
 
 internal fun tierValue(artifacts: TeeScanArtifacts): String {
     val effective = effectiveTier(artifacts)
@@ -105,20 +103,8 @@ internal fun verifiedBootValue(snapshot: AttestationSnapshot): String {
     }
 }
 
-private fun patchValue(patchState: TeePatchState): String {
-    return buildString {
-        append("runtime ")
-        append(patchState.systemPatchLevel ?: "n/a")
-        append(" • attest ")
-        append(patchState.teePatchLevel ?: "n/a")
-        if (patchState.vendorPatchLevel != null || patchState.bootPatchLevel != null) {
-            append(" • vendor ")
-            append(patchState.vendorPatchLevel ?: "n/a")
-            append(" • boot ")
-            append(patchState.bootPatchLevel ?: "n/a")
-        }
-    }
-}
+internal fun patchLevelConsistencyValue(artifacts: TeeScanArtifacts): String =
+    artifacts.patchConsistency.detail
 
 internal fun deviceInfoValue(snapshot: AttestationSnapshot): String {
     val labels = snapshot.deviceInfo.asDisplayMap().keys
@@ -247,13 +233,6 @@ internal fun bootConsistencyValue(artifacts: TeeScanArtifacts): String {
     }
     return if (artifacts.isolatedVbmeta.state == IsolatedVbmetaState.NOT_RUN) mainValue
     else "$mainValue • Isolated: ${artifacts.isolatedVbmeta.detail}"
-}
-
-private fun patchSignalValue(patchState: TeePatchState): String = when (patchState.grade) {
-    TeePatchGrade.MATCHED -> "Aligned"
-    TeePatchGrade.WARNING -> "Short drift"
-    TeePatchGrade.SUSPICIOUS -> "Wide drift"
-    TeePatchGrade.UNKNOWN -> "Unavailable"
 }
 
 internal fun crlSignalValue(artifacts: TeeScanArtifacts): String = when {

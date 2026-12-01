@@ -17,7 +17,7 @@
 
 package com.eltavine.duckdetector.features.tee.data.report
 
-import android.os.Build
+import com.eltavine.duckdetector.features.tee.data.verification.keystore.PatchLevelConsistencyAnomalyKind
 import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceItem
 import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceTopic
 import com.eltavine.duckdetector.features.tee.domain.TeeGrantEvidence
@@ -27,30 +27,33 @@ import com.eltavine.duckdetector.features.tee.domain.TeeSignalLevel
 import com.eltavine.duckdetector.features.tee.domain.TeeVerdict
 
 internal fun buildPatchState(artifacts: TeeScanArtifacts): TeePatchState {
-    val runtimePatch = Build.VERSION.SECURITY_PATCH?.takeIf { it.isNotBlank() }
-    val attestedPatch = artifacts.snapshot.osPatchLevel
-    val grade = when {
-        runtimePatch == null || attestedPatch == null -> TeePatchGrade.UNKNOWN
-        runtimePatch == attestedPatch -> TeePatchGrade.MATCHED
-        monthDistance(
-            runtimePatch,
-            attestedPatch
-        )?.let { it <= 3 } == true -> TeePatchGrade.WARNING
+    val patch = artifacts.patchConsistency
+    val grade = when (patch.anomalyKind) {
+        PatchLevelConsistencyAnomalyKind.NONE -> TeePatchGrade.MATCHED
+        PatchLevelConsistencyAnomalyKind.MISMATCH -> {
+            val maxDriftMonths = patch.comparisons
+                .filterNot { it.matches }
+                .mapNotNull { monthDistance(it.runtimeValue, it.attestedValue) }
+                .maxOrNull()
+            if (maxDriftMonths != null && maxDriftMonths > 3) {
+                TeePatchGrade.SUSPICIOUS
+            } else {
+                TeePatchGrade.WARNING
+            }
+        }
 
-        else -> TeePatchGrade.SUSPICIOUS
+        PatchLevelConsistencyAnomalyKind.NOT_RUN,
+        PatchLevelConsistencyAnomalyKind.PARTIALLY_EVALUATED,
+        PatchLevelConsistencyAnomalyKind.UNAVAILABLE -> TeePatchGrade.UNKNOWN
     }
     return TeePatchState(
-        systemPatchLevel = runtimePatch,
-        teePatchLevel = attestedPatch,
-        vendorPatchLevel = artifacts.snapshot.vendorPatchLevel,
-        bootPatchLevel = artifacts.snapshot.bootPatchLevel,
+        systemPatchLevel = patch.runtimeOsPatchLevel,
+        teePatchLevel = patch.attestedOsPatchLevel ?: artifacts.snapshot.osPatchLevel,
+        runtimeVendorPatchLevel = patch.runtimeVendorPatchLevel,
+        vendorPatchLevel = patch.attestedVendorPatchLevel ?: artifacts.snapshot.vendorPatchLevel,
+        bootPatchLevel = patch.attestedBootPatchLevel ?: artifacts.snapshot.bootPatchLevel,
         grade = grade,
-        summary = when (grade) {
-            TeePatchGrade.MATCHED -> "Runtime and attested patch levels line up locally."
-            TeePatchGrade.WARNING -> "Patch levels drift slightly but stay within a short window."
-            TeePatchGrade.SUSPICIOUS -> "Runtime and attested patch levels drift by more than three months."
-            TeePatchGrade.UNKNOWN -> "Patch comparison was unavailable."
-        },
+        summary = if (patch.probeRan) patch.detail else "Patch comparison was unavailable.",
     )
 }
 

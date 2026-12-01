@@ -21,12 +21,10 @@ import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceItem
 import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceSection
 import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceSectionKind
 import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceTopic
-import com.eltavine.duckdetector.features.tee.domain.TeePatchState
 import com.eltavine.duckdetector.features.tee.domain.TeeSignalLevel
 
 internal fun buildSections(
     artifacts: TeeScanArtifacts,
-    patchState: TeePatchState,
     policyHardIndicators: List<TeeEvidenceItem>,
     policySoftIndicators: List<TeeEvidenceItem>,
     supplementaryIndicators: List<TeeEvidenceItem>,
@@ -124,6 +122,13 @@ private fun attestationItems(artifacts: TeeScanArtifacts): List<TeeEvidenceItem>
         )
     )
     add(fact("Versions", versionsValue(artifacts.snapshot), TeeSignalLevel.INFO))
+    add(
+        fact(
+            "Patch levels",
+            patchLevelConsistencyValue(artifacts),
+            patchLevelConsistencyLevel(artifacts),
+        )
+    )
     add(
         fact(
             "Challenge",

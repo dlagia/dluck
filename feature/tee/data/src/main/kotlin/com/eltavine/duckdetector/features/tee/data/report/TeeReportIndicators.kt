@@ -19,7 +19,6 @@ package com.eltavine.duckdetector.features.tee.data.report
 
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTier
 import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceItem
-import com.eltavine.duckdetector.features.tee.domain.TeePatchState
 import com.eltavine.duckdetector.features.tee.domain.TeeSignal
 import com.eltavine.duckdetector.features.tee.domain.TeeSignalLevel
 import com.eltavine.duckdetector.features.tee.domain.TeeVerdict
@@ -114,7 +113,6 @@ internal fun collectPolicyHardIndicators(artifacts: TeeScanArtifacts): List<TeeE
 
 internal fun collectPolicySoftIndicators(
     artifacts: TeeScanArtifacts,
-    patchState: TeePatchState,
 ): List<TeeEvidenceItem> {
     return buildList {
         artifacts.snapshot.errorMessage?.takeIf { it.isNotBlank() }?.let { message ->
@@ -161,7 +159,6 @@ internal fun collectPolicySoftIndicators(
 
 internal fun buildSignals(
     artifacts: TeeScanArtifacts,
-    patchState: TeePatchState,
     policyHardIndicators: List<TeeEvidenceItem>,
     policySoftIndicators: List<TeeEvidenceItem>,
     supplementaryIndicators: List<TeeEvidenceItem>,

@@ -51,6 +51,7 @@ data class TeeRkpState(
 data class TeePatchState(
     val systemPatchLevel: String? = null,
     val teePatchLevel: String? = null,
+    val runtimeVendorPatchLevel: String? = null,
     val vendorPatchLevel: String? = null,
     val bootPatchLevel: String? = null,
     val grade: TeePatchGrade = TeePatchGrade.UNKNOWN,

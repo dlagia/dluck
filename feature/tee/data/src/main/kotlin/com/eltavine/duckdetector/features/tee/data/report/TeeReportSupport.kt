@@ -23,7 +23,8 @@ import com.eltavine.duckdetector.features.tee.data.verification.crl.RevokedCerti
 import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceItem
 import com.eltavine.duckdetector.features.tee.domain.TeeSignalLevel
 import java.time.LocalDate
-import java.time.Period
+import java.time.YearMonth
+import java.time.temporal.ChronoUnit
 import kotlin.math.absoluteValue
 
 internal fun shortFingerprint(input: String?): String {
@@ -90,23 +91,20 @@ internal fun TeeTier.displayName(): String = when (this) {
 }
 
 internal fun monthDistance(runtimePatch: String, attestedPatch: String): Int? {
-    return runCatching {
-        val runtime = parsePatchDate(runtimePatch)
-        val attested = parsePatchDate(attestedPatch)
-        if (runtime == null || attested == null) {
-            null
-        } else {
-            val period = Period.between(runtime, attested)
-            (period.years * 12 + period.months).absoluteValue
-        }
-    }.getOrNull()
+    val runtime = parsePatchYearMonth(runtimePatch) ?: return null
+    val attested = parsePatchYearMonth(attestedPatch) ?: return null
+    return ChronoUnit.MONTHS.between(runtime, attested).absoluteValue.toInt()
 }
 
-private fun parsePatchDate(input: String): LocalDate? {
-    val trimmed = input.trim()
-    return when (trimmed.count { it == '-' }) {
-        1 -> LocalDate.parse("$trimmed-01")
-        2 -> LocalDate.parse(trimmed)
-        else -> null
+private fun parsePatchYearMonth(input: String): YearMonth? {
+    val parts = input.trim().split('-')
+    if (parts.size !in 2..3) return null
+    val year = parts[0].takeIf { it.length == 4 }?.toIntOrNull() ?: return null
+    val month = parts[1].takeIf { it.length == 2 }?.toIntOrNull() ?: return null
+    if (year !in 2015..2099) return null
+    if (parts.size == 3) {
+        val day = parts[2].takeIf { it.length == 2 }?.toIntOrNull() ?: return null
+        if (day != 0 && runCatching { LocalDate.of(year, month, day) }.isFailure) return null
     }
+    return runCatching { YearMonth.of(year, month) }.getOrNull()
 }

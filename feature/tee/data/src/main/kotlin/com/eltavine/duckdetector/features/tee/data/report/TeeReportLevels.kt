@@ -21,13 +21,12 @@ import com.eltavine.duckdetector.capability.attestation.data.AttestationSnapshot
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTier
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTrustRoot
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.Keystore2PostProcessingAnomalyKind
+import com.eltavine.duckdetector.features.tee.data.verification.keystore.PatchLevelConsistencyAnomalyKind
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.SupplementaryAttestationInfoAnomalyKind
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.VintfKeyMintVersionAnomalyKind
 import com.eltavine.duckdetector.features.tee.data.verification.rkp.RkpProvisionedManufacturerAnomalyKind
 import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceItem
 import com.eltavine.duckdetector.features.tee.domain.TeeNetworkMode
-import com.eltavine.duckdetector.features.tee.domain.TeePatchGrade
-import com.eltavine.duckdetector.features.tee.domain.TeePatchState
 import com.eltavine.duckdetector.features.tee.domain.TeeSignalLevel
 
 internal fun pureCertificateTopLevelSecurityLevel(artifacts: TeeScanArtifacts): TeeSignalLevel {
@@ -114,10 +113,14 @@ internal fun tierLevel(tier: TeeTier): TeeSignalLevel = when (tier) {
     TeeTier.UNKNOWN -> TeeSignalLevel.INFO
 }
 
-private fun patchLevel(patchState: TeePatchState): TeeSignalLevel = when (patchState.grade) {
-    TeePatchGrade.MATCHED -> TeeSignalLevel.PASS
-    TeePatchGrade.WARNING, TeePatchGrade.SUSPICIOUS -> TeeSignalLevel.WARN
-    TeePatchGrade.UNKNOWN -> TeeSignalLevel.INFO
+internal fun patchLevelConsistencyLevel(artifacts: TeeScanArtifacts): TeeSignalLevel = when (
+    artifacts.patchConsistency.anomalyKind
+) {
+    PatchLevelConsistencyAnomalyKind.MISMATCH -> TeeSignalLevel.WARN
+    PatchLevelConsistencyAnomalyKind.NONE -> TeeSignalLevel.PASS
+    PatchLevelConsistencyAnomalyKind.NOT_RUN,
+    PatchLevelConsistencyAnomalyKind.PARTIALLY_EVALUATED,
+    PatchLevelConsistencyAnomalyKind.UNAVAILABLE -> TeeSignalLevel.INFO
 }
 
 internal fun pureCertificateLevel(artifacts: TeeScanArtifacts): TeeSignalLevel = when {

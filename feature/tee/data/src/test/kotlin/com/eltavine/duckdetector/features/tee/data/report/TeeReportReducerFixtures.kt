@@ -57,6 +57,7 @@ import com.eltavine.duckdetector.features.tee.data.verification.keystore.ListEnt
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.OperationErrorPathResult
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.OperationPruningResult
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.OversizedChallengeResult
+import com.eltavine.duckdetector.features.tee.data.verification.keystore.PatchLevelConsistencyResult
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.PureCertificateResult
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.PureCertificateSecurityLevelResult
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.SupplementaryAttestationInfoAnomalyKind
@@ -248,6 +249,7 @@ internal fun baseArtifacts(
         UpdateSubcomponentStaleResponsePersistenceResult(
             detail = "skipped",
         ),
+    patchConsistency: PatchLevelConsistencyResult = PatchLevelConsistencyResult(),
 ): TeeScanArtifacts {
     return TeeScanArtifacts(
         snapshot = AttestationSnapshot(
@@ -356,5 +358,6 @@ internal fun baseArtifacts(
         native = native,
         soter = soter,
         bootConsistency = bootConsistency,
+        patchConsistency = patchConsistency,
     )
 }

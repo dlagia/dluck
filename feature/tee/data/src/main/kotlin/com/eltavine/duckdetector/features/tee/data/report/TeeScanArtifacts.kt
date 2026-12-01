@@ -50,6 +50,7 @@ import com.eltavine.duckdetector.features.tee.data.verification.keystore.KeyPair
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.OperationErrorPathResult
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.OperationPruningResult
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.OversizedChallengeResult
+import com.eltavine.duckdetector.features.tee.data.verification.keystore.PatchLevelConsistencyResult
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.PureCertificateResult
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.PureCertificateSecurityLevelResult
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.SupplementaryAttestationInfoResult
@@ -110,4 +111,5 @@ data class TeeScanArtifacts(
     val soter: TeeSoterState,
     val bootConsistency: BootConsistencyResult,
     val isolatedVbmeta: IsolatedVbmetaObservation = IsolatedVbmetaObservation(),
+    val patchConsistency: PatchLevelConsistencyResult = PatchLevelConsistencyResult(),
 )

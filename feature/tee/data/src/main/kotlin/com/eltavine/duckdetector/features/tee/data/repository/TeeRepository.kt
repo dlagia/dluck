@@ -40,6 +40,7 @@ import com.eltavine.duckdetector.features.tee.data.verification.keystore.Supplem
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.TimingSideChannelProbe
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.Keystore2PostProcessingProbe
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.Keystore2PostProcessingResult
+import com.eltavine.duckdetector.features.tee.data.verification.keystore.PatchLevelConsistencyProbe
 import com.eltavine.duckdetector.features.tee.data.verification.rkp.RkpProvisionedManufacturerProbe
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.VintfKeyMintVersionProbe
 import com.eltavine.duckdetector.features.tee.data.verification.rkp.RkpExtensionAnalyzer
@@ -71,6 +72,7 @@ class TeeRepository(
     private val vintfKeyMintVersionProbe = VintfKeyMintVersionProbe()
     private val postProcessingProbe = Keystore2PostProcessingProbe()
     private val rkpProvisionedManufacturerProbe = RkpProvisionedManufacturerProbe()
+    private val patchLevelConsistencyProbe = PatchLevelConsistencyProbe()
     private val soterProbe = SoterCapabilityProbe(appContext)
 
     override suspend fun scan(): TeeReport = withContext(Dispatchers.IO) {
@@ -205,6 +207,7 @@ class TeeRepository(
                     soter = soter,
                     bootConsistency = bootConsistency,
                     isolatedVbmeta = isolatedVbmeta,
+                    patchConsistency = patchLevelConsistencyProbe.inspect(snapshot),
                 ),
             )
         }.getOrElse { throwable ->

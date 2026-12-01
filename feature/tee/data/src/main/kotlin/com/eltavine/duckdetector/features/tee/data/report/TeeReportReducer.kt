@@ -28,7 +28,7 @@ class TeeReportReducer(
     fun reduce(artifacts: TeeScanArtifacts): TeeReport {
         val patchState = buildPatchState(artifacts)
         val policyHardIndicators = collectPolicyHardIndicators(artifacts)
-        val policySoftIndicators = collectPolicySoftIndicators(artifacts, patchState)
+        val policySoftIndicators = collectPolicySoftIndicators(artifacts)
         val scoredSupplementaryIndicators = collectSupplementaryIndicators(artifacts)
         // A StrongBox routing inconsistency affects review status without adding tamper evidence.
         val supplementaryIndicators =
@@ -47,7 +47,6 @@ class TeeReportReducer(
                 ).coerceAtMost(100)
         val sections = buildSections(
             artifacts = artifacts,
-            patchState = patchState,
             policyHardIndicators = policyHardIndicators,
             policySoftIndicators = policySoftIndicators,
             supplementaryIndicators = supplementaryIndicators,
@@ -98,7 +97,6 @@ class TeeReportReducer(
             keystoreCoverageLimited = keystoreCoverageLimited,
             signals = buildSignals(
                 artifacts = artifacts,
-                patchState = patchState,
                 policyHardIndicators = policyHardIndicators,
                 policySoftIndicators = policySoftIndicators,
                 supplementaryIndicators = supplementaryIndicators,

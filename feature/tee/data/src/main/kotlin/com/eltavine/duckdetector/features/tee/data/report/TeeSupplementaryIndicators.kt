@@ -20,6 +20,7 @@ package com.eltavine.duckdetector.features.tee.data.report
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.GrantDomainAnomalyKind
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.GrantSelfDomainAnomalyKind
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.Keystore2PostProcessingAnomalyKind
+import com.eltavine.duckdetector.features.tee.data.verification.keystore.PatchLevelConsistencyAnomalyKind
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.SyntheticGrantGetKeyEntryAccessVectorBlindnessAnomalyKind
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.SyntheticGrantGranteeBlindReadbackAnomalyKind
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.VintfKeyMintVersionAnomalyKind
@@ -40,6 +41,9 @@ internal fun collectSupplementaryIndicators(artifacts: TeeScanArtifacts): List<T
 private fun MutableList<TeeEvidenceItem>.addEnvironmentAndGrantIndicators(artifacts: TeeScanArtifacts) {
     if (artifacts.isolatedVbmeta.state == IsolatedVbmetaState.MISMATCH && !artifacts.bootConsistency.hasHardAnomaly) {
         add(fact("Boot consistency", artifacts.isolatedVbmeta.detail, TeeSignalLevel.WARN))
+    }
+    if (artifacts.patchConsistency.anomalyKind == PatchLevelConsistencyAnomalyKind.MISMATCH) {
+        add(fact("Patch levels", patchLevelConsistencyValue(artifacts), TeeSignalLevel.WARN))
     }
     if (artifacts.soter.abnormalEnvironment) {
         add(
